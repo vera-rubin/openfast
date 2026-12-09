@@ -667,11 +667,12 @@ CONTAINS
 
       ! Use Gaussian elimination to solve the tri-diagonal matrix.
 
-   U(1) = 2.0_ReKi*( DelX (2) + DelX (1) )
-   V(1) = 6.0_ReKi*( Slope(2) - Slope(1) )
+   U(1) = 1.0_ReKi                                                           ! natural end condition S''(XAry(1)) = 0, not coupled to row 2
+   V(1) = 0.0_ReKi
 
    DO I=2,AryLen-1
-      U(I) = 2.0_ReKi*( DelX(I-1) + DelX(I)    ) - DelX(I-1)*DelX(I-1)/U(I-1)
+      U(I) = 2.0_ReKi*( DelX(I-1) + DelX(I)    )
+      IF ( I > 2 )  U(I) = U(I) - DelX(I-1)*DelX(I-1)/U(I-1)
       V(I) = 6.0_ReKi*( Slope(I)  - Slope(I-1) ) - DelX(I-1)*   V(I-1)/U(I-1)
    END DO ! I
 
@@ -684,6 +685,7 @@ CONTAINS
 
    DO I=AryLen-1,1,-1
       ZLo       = ( V(I) - DelX(I)*ZHi )/U(I)
+      IF ( I == 1 )  ZLo = 0.0_ReKi                                          ! natural end condition
       Coef(I,1) = Slope(I) - DelX(I)*( ZHi/6.0_ReKi + ZLo/3.0_ReKi )
       Coef(I,2) = 0.5_ReKi*ZLo
       Coef(I,3) = ( ZHi - ZLo )/( 6.0_ReKi*DelX(I) )
@@ -831,8 +833,8 @@ CONTAINS
 
       ! Use Gaussian elimination to solve the tri-diagonal matrix.
 
-   U(1  ) = 2.0_ReKi*( DelX (2)   + DelX (1  ) )
-   V(1,:) = 6.0_ReKi*( Slope(2,:) - Slope(1,:) )
+   U(1  ) = 1.0_ReKi                                                         ! natural end condition S''(XAry(1)) = 0, not coupled to row 2
+   V(1,:) = 0.0_ReKi
 
    DO I=2,NumPts-1
       if ( equalRealNos( U(I-1), 0.0_ReKi ) ) then
@@ -840,7 +842,8 @@ CONTAINS
          RETURN
       ENDIF
             
-      U(I)   = 2.0_ReKi*( DelX (I-1) + DelX (I)     ) - DelX(I-1)*DelX(I-1  )/U(I-1)
+      U(I)   = 2.0_ReKi*( DelX (I-1) + DelX (I)     )
+      IF ( I > 2 )  U(I) = U(I) - DelX(I-1)*DelX(I-1  )/U(I-1)
       V(I,:) = 6.0_ReKi*( Slope(I,:) - Slope(I-1,:) ) - DelX(I-1)*   V(I-1,:)/U(I-1)
    END DO ! I
 
@@ -853,6 +856,7 @@ CONTAINS
 
    DO I=NumPts-1,1,-1
       ZLo(:)      = ( V(I,:) - DelX(I)*ZHi(:) )/U(I)                             ! bjj: already checked for u(I) == 0
+      IF ( I == 1 )  ZLo(:) = 0.0_ReKi                                          ! natural end condition
       Coef(I,:,1) = Slope(I,:) - DelX(I)*( ZHi(:)/6.0_ReKi + ZLo(:)/3.0_ReKi )
       Coef(I,:,2) = 0.5_ReKi*ZLo(:)
       Coef(I,:,3) = ( ZHi(:) - ZLo(:) )/( 6.0_ReKi*DelX(I) )                     ! bjj: already checked for DelX(I) == 0
@@ -4783,11 +4787,12 @@ end function Rad2M180to180Deg
 
       ! Use Gaussian elimination to solve the tri-diagonal matrix.
 
-   U(1) = DelX4
-   V(1) = 6.0_ReKi*( Slope(2) - Slope(1) )
+   U(1) = 1.0_ReKi                                                           ! natural end condition S''(XAry(1)) = 0, not coupled to row 2
+   V(1) = 0.0_ReKi
 
    DO I=2,AryLen-1
-      U(I) = DelX4 - DelX2/U(I-1)
+      U(I) = DelX4
+      IF ( I > 2 )  U(I) = U(I) - DelX2/U(I-1)
       V(I) = 6.0_ReKi*( Slope(I) - Slope(I-1) ) - DelX*V(I-1)/U(I-1)
    END DO ! I
 
@@ -4800,6 +4805,7 @@ end function Rad2M180to180Deg
 
    DO I=AryLen-1,1,-1
       ZLo       = ( V(I) - DelX*ZHi )/U(I)
+      IF ( I == 1 )  ZLo = 0.0_ReKi                                          ! natural end condition
       Coef(I,1) = Slope(I) - DelX*( ZHi/6.0_ReKi + ZLo/3.0_ReKi )
       Coef(I,2) = 0.5_ReKi*ZLo
       Coef(I,3) = ( ZHi - ZLo )/DelX6
@@ -4940,13 +4946,14 @@ end function Rad2M180to180Deg
 
       ! Use Gaussian elimination to solve the tri-diagonal matrix.
 
-   U(1) = DelX4
+   U(1) = 1.0_ReKi                                                           ! natural end condition S''(XAry(1)) = 0, not coupled to row 2
 
    DO I=2,NumPts-1
-      U(I) = DelX4 - DelX2/U(I-1)
+      U(I) = DelX4
+      IF ( I > 2 )  U(I) = U(I) - DelX2/U(I-1)
    END DO ! I
 
-   V(1,:) = 6.0_ReKi*( Slope(2,:) - Slope(1,:) )
+   V(1,:) = 0.0_ReKi
 
    DO I=2,NumPts-1
       V(I,:) = 6.0_ReKi*( Slope(I,:) - Slope(I-1,:) ) - DelX*V(I-1,:)/U(I-1)
@@ -4961,6 +4968,7 @@ end function Rad2M180to180Deg
 
    DO I=NumPts-1,1,-1
       ZLo(:)      = ( V(I,:) - DelX*ZHi(:) )/U(I)
+      IF ( I == 1 )  ZLo(:) = 0.0_ReKi                                          ! natural end condition
       Coef(I,:,1) = Slope(I,:) - DelX*( ZHi(:)/6.0_ReKi + ZLo(:)/3.0_ReKi )
       Coef(I,:,2) = 0.5_ReKi*ZLo(:)
       Coef(I,:,3) = ( ZHi(:) - ZLo(:) )/DelX6
